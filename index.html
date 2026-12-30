@@ -533,7 +533,7 @@ const GLSLM=`
 #endif
 vec3 q=((vEvP+w0*.07-evHMin)/evHAd+.5)/evHN;vec3 rr=texture(evHB,q).rgb*2.-1.;ei*=clamp((1.+2.*dot(rr,wn))/max(.15,1.+2.*dot(rr,w0)),.3,2.);
 #ifdef EV_YUV
- ei=mix(evHacim(wn),ei,smoothstep(.72,.93,dot(w1,w0)));
+ ei=mix(min(evHacim(wn),ei*1.45+.002),ei,smoothstep(.72,.93,dot(w1,w0)));/* yuvarlak kenar: hava hucresi duvarin disindan isik sizdirabilir, yuzun isigiyla sinirla */
 #endif
  }
 #endif
@@ -643,7 +643,8 @@ const kapYuru=dt=>{let o=false;for(const K of KAPI){const f=K.h-K.p;if(!f)contin
 const carp=(X,Y)=>{const E=drt(X,Y);return bzk(X,Y)||KAPI.some(k=>k.p>.5&&kapVar(k)&&X>k.z[0]&&X<k.z[1]&&Y>k.z[2]&&Y<k.z[3])||S.v==='y'&&KLAPA.some(k=>k.p&&!k.h&&X>k.p[0]-17&&X<k.p[3]+17&&Y>k.p[1]&&Y<k.p[4])||engel.some(b=>{const[x,y]=b.w?E:[X,Y];return x>b.p[0]-17&&x<b.p[3]+17&&y>b.p[1]-17&&y<b.p[4]+17})};
 /* kalite: hareket ederken kare yetismezse cozunurluk iner, durunca tam cozunurlukte bir kare cizilir */
 const PR=Math.min(devicePixelRatio||1,HF?1.25:AZ?1.6:1.75);let olcek=1,hizli=1,agir=0,son=0;const im=new Float64Array(9);
-const cizim=()=>S.m==='kus'?kesikCiz():rn.render(sc,cam);
+/* aynalar once: cizimin ortasinda yenilenirlerse cam tuglanin arkasini gosteren tamponu bozuyorlar */
+const cizim=()=>{if(S.m==='kus')return kesikCiz();const L=AYNA.filter(a=>a.R.visible);if(L.length){sc.updateMatrixWorld();cam.updateMatrixWorld();for(const a of L)a.R.onBeforeRender(rn,sc,cam)}AYNA.ic=true;try{rn.render(sc,cam)}finally{AYNA.ic=false}};
 G3={
  boy(){const r=$('main').getBoundingClientRect();if(!r.width)return;rn.setPixelRatio(PR*olcek);rn.setSize(r.width,r.height,false);durt();cam.aspect=r.width/r.height;if(S.m==='gez')cam.fov=gezFov();cam.updateProjectionMatrix()},
  goster(){durt();const on={kanat:S.m!=='foto',tavan:S.m!=='kus',kesit:S.m==='kus'};
@@ -674,7 +675,7 @@ rn.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();hazir=f
 G3.boy();if(!window.pisir&&!window.disa){try{await hepsi()}catch(e){olmadi(e);await new Promise(()=>{})}ilerle(2,1);hazir=true;acilis=performance.now();ac();ciz()}
 /* fotograf karsilastirma: cozulen kamera pozu */
 window.poz=(p,ox,oy)=>{S.m='foto';S.v='e';G3.goster();$('#plan').style.display='none';oc.enabled=false;lamba.forEach(l=>l.intensity=l.w);const R=p.R,q=(v)=>new T.Vector3(v[0],v[2],-v[1]);cam.fov=2*Math.atan(p.cy/p.f)*180/Math.PI;cam.aspect=p.cx/p.cy;cam.updateProjectionMatrix();const m=new T.Matrix4().makeBasis(q(R[0]),q(R[1]).negate(),q(R[2]).negate());cam.quaternion.setFromRotationMatrix(m);cam.position.copy(V(p.t[0]+ox,p.t[1]+oy,p.t[2]));rn.setSize(2*p.cx,2*p.cy,false);rn.render(sc,cam);return cv.toDataURL('image/jpeg',.85)};
-if(window.PISIR)window.PISIR({T,sc,cam,rn,gr,mat,MASA,EKS,V,hrt,yerles,giAc,U,ODA,VAR,ISIK,oda,Reflector,lamba,G3,S,EV,mobYuk,MOB,KLP,KG,BG,klDur,klTik,KL,klKoy,klGor,carp,ERZ:erz,KAPI,kapKoy});
+if(window.PISIR)window.PISIR({T,sc,cam,rn,gr,mat,MASA,EKS,V,hrt,yerles,giAc,U,ODA,VAR,ISIK,oda,Reflector,lamba,G3,S,EV,mobYuk,MOB,KLP,KG,BG,klDur,klTik,KL,klKoy,klGor,carp,ERZ:erz,KAPI,kapKoy,cizim});
 if(window.pisir||window.disa)G3.goster();
 let t0=performance.now();
 (function kare(t){requestAnimationFrame(kare);const ham=(t||t0)-t0,dt=Math.min(.05,ham/1000);t0=t||t0;if(S.m==='plan'||S.m==='foto'||!hazir)return;if(S.v==='y'&&klYuru(dt)){geri(dt);durt()}if(kapYuru(dt))durt();for(const k of KLAPA){const f=k.h-k.a;if(Math.abs(f)>.0005&&!(k.p&&k.h&&KLP.some(q=>q.erz&&q.p>.01))){k.a+=f*Math.min(1,dt*6);k.d.rotation[k.e||'z']=k.a*(k.s||1);if(k.ic)k.ic.visible=k.a>.01;durt()}}
