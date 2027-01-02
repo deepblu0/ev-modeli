@@ -24,8 +24,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--parke);outline-o
 #liste ol{list-style:none;margin:0;padding:0 13px 10px}#liste li{display:grid;grid-template-columns:24px 1fr;column-gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 #liste li b{grid-row:span 2;width:22px;height:22px;border-radius:11px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
 #liste li span{font-variant-numeric:tabular-nums;font-weight:600}#liste li small{grid-column:2;color:var(--soft);font-size:13px;line-height:1.35}#liste h3{font-size:13px;margin:8px 13px 4px;color:var(--soft);font-weight:600}
-#liste li a{grid-column:2;color:var(--parke);font-size:13px;font-weight:600;text-decoration:none;padding:2px 0}#liste li a:hover,#usta:hover{text-decoration:underline}#liste li small.mz{color:var(--ink)}
-#usta{display:flex;align-items:center;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;color:var(--parke);font-weight:600;text-decoration:none;flex:none}
+#liste li a{grid-column:2;color:var(--parke);font-size:13px;font-weight:600;text-decoration:none;padding:2px 0}#liste li a:hover,.usta:hover{text-decoration:underline}#liste li small.mz{color:var(--ink)}
+.usta[hidden]{display:none!important}.usta{display:flex;align-items:center;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;color:var(--parke);font-weight:600;text-decoration:none;flex:none}
 #etiket i{display:block;font-style:normal;color:var(--soft);font-size:13px;line-height:1.3;margin-top:2px}
 #etiket{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:14px;pointer-events:none;transform:translate(-50%,-115%);max-width:260px;box-shadow:0 3px 12px #0002}#etiket b{display:block;font-weight:650}
 .oda button{display:flex;justify-content:space-between;align-items:center;padding:0 9px;text-align:left}
@@ -71,7 +71,7 @@ canvas,#plan{position:absolute;inset:0;width:100%;height:100%;display:block;touc
   </div>
   <div class="mod gun" id="gun" hidden><button data-g="">Gündüz</button><button data-g="1">Akşam</button></div>
   <div><h2>Odalar</h2><div class="oda" id="oda"></div></div>
-  <a id="usta" href="ustalar.html" target="_blank" rel="noopener">Usta ölçüleri ve çizimler</a>
+  <a id="usta" class="usta" href="ustalar.html" target="_blank" rel="noopener">Usta ölçüleri ve çizimler</a><a class="usta" href="olculer.html" target="_blank" rel="noopener">Oda ölçüleri (bugünkü ev)</a>
 </aside>
 <main>
   <canvas id="c"></canvas><svg id="plan" role="img" aria-label="Ölçülü kat planı"></svg>
@@ -158,7 +158,7 @@ function ipYaz(){gunSec();document.body.classList.toggle('gez',S.m==='gez');$('#
 function sec(o){S.o=o;ciz()}
 $('#mod').onclick=e=>{const b=e.target.closest('button');if(b){S.m=b.dataset.m;if(S.m==='gez'&&!S.o)S.o='salon';ciz()}};
 $('#oda').onclick=e=>{const b=e.target.closest('button');if(b){if(S.m==='gez'&&!b.dataset.o)S.m='kus';sec(b.dataset.o||null)}};
-$('#hal').hidden=$('#usta').hidden=!!EV.tek;
+$('#hal').hidden=!!EV.tek;document.querySelectorAll('.usta').forEach(a=>a.hidden=!!EV.tek);
 function halSec(){document.querySelectorAll('#hal button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.v));ipYaz();liste();if(!mob())$('#liste').open=S.m==='plan'&&!!S.o;G3&&G3.goster();S.m==='plan'&&plan()}
 $('#hal').onclick=e=>{const b=e.target.closest('button');if(b){S.v=b.dataset.v;halSec()}};
 $('#liste').addEventListener('toggle',()=>S.m==='plan'&&plan());
